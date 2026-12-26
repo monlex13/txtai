@@ -111,28 +111,13 @@ class Application:
         # Build SQLite DB
         self.database()
 
-    # pylint: disable=E0213
-    @st.cache_resource
-    def load(_self):
-        """
-        Loads and caches embeddings index.
-
-        Returns:
-            embeddings index
-        """
-
-        embeddings = Embeddings()
-        embeddings.load(_self.dbpath)
-
-        return embeddings
-
     def run(self):
         """
         Runs a Streamlit application.
         """
 
         # Build embeddings index
-        embeddings = self.load()
+        embeddings = load(self.dbpath)
 
         db = sqlite3.connect(os.path.join(self.dbpath, "books.sqlite"))
         cur = db.cursor()
@@ -170,6 +155,24 @@ class Application:
             st.write(pd.DataFrame(results).to_html(escape=False, index=False), unsafe_allow_html=True)
 
         db.close()
+
+
+@st.cache_resource
+def load(path):
+    """
+    Loads and caches embeddings index.
+
+    Args:
+        path: path to embeddings index
+
+    Returns:
+        embeddings index
+    """
+
+    embeddings = Embeddings()
+    embeddings.load(path)
+
+    return embeddings
 
 
 if __name__ == "__main__":
